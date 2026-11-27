@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cuenta activada — MisLRC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/Inicio.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}" />
+</head>
+<body>
+  <header>
+    <a href="{% url 'members' %}" class="logo">Mis<span>LRC</span></a>
+  </header>
+
+  <main style="max-width:440px; margin:4rem auto; padding:0 1.5rem; text-align:center;">
+    <div style="font-size:3.5rem; margin-bottom:1rem;">🎉</div>
+    <h1 class="page-title" style="margin-bottom:0.75rem;">¡Cuenta Creada!</h1>
+    <p style="font-size:1.05rem; line-height:1.6; color:var(--text); margin-bottom:2rem;">
+      ¡Felicidades, <strong style="color:var(--accent);">{{ username }}</strong>! Tu correo ha sido confirmado y tu cuenta ha sido creada exitosamente.
+    </p>
+
+    <a href="{% url 'login' %}" class="btn-accent" style="display:block; text-decoration:none; padding:12px; font-size:1rem; margin-bottom:1.25rem;">
+      Iniciar sesión ahora
+    </a>
+
+    <div>
+      <a href="{% url 'members' %}" style="color:var(--muted); font-size:0.88rem; text-decoration:none;">← Ir al Inicio</a>
+    </div>
+  </main>
+</body>
+</html>

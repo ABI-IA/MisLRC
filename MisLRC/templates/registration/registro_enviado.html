@@ -1,0 +1,49 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verifica tu correo — MisLRC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/Inicio.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}" />
+</head>
+<body>
+  <header>
+    <a href="{% url 'members' %}" class="logo">Mis<span>LRC</span></a>
+  </header>
+
+  <main style="max-width:500px; margin:4rem auto; padding:0 1.5rem; text-align:center;">
+    <div style="font-size:3rem; margin-bottom:1rem;">✉️</div>
+    <h1 class="page-title" style="margin-bottom:0.75rem;">¡Casi listo!</h1>
+    <p style="font-size:1.05rem; line-height:1.6; color:var(--text); margin-bottom:1rem;">
+      Hemos enviado un correo a <strong style="color:var(--accent);">{{ email }}</strong>.
+    </p>
+    <div style="background:#ffffff07; border:1px solid #ffffff15; border-radius:14px; padding:1.25rem 1.5rem; text-align:left; margin-bottom:1.75rem;">
+      <p style="font-size:0.92rem; color:var(--text); margin-bottom:0.5rem; line-height:1.5;">
+        <em>"Se está tratando de registrar este correo en MisLRC, si eres tú, presiona el botón de confirmación debajo, si no eres tú, ignora este mensaje."</em>
+      </p>
+      <p style="font-size:0.82rem; color:var(--muted); margin:0;">
+        Tu cuenta será creada en cuanto hagas clic en el botón de confirmación recibido en tu correo electrónico.
+      </p>
+    </div>
+
+    {% if confirm_url %}
+      <div style="background:#e8c54715; border:1px dashed var(--accent); border-radius:12px; padding:1rem; margin-bottom:1.5rem; text-align:left;">
+        <span style="font-size:0.75rem; text-transform:uppercase; letter-spacing:1px; color:var(--accent); font-weight:700;">Modo Local / Desarrollo</span>
+        <p style="font-size:0.82rem; color:var(--muted); margin:0.35rem 0 0.5rem;">
+          Como estás en el entorno de desarrollo local, puedes confirmar directamente pulsando aquí:
+        </p>
+        <a href="{{ confirm_url }}" class="btn-accent" style="display:inline-block; text-decoration:none; padding:8px 16px; font-size:0.8rem;">Confirmar registro ahora</a>
+      </div>
+    {% endif %}
+
+    <div>
+      <a href="{% url 'members' %}" style="color:var(--muted); font-size:0.88rem; text-decoration:none;">← Volver al Inicio</a>
+    </div>
+  </main>
+</body>
+</html>

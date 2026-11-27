@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reproductores — MisLRC</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/Inicio.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/reproductores.css' %}" />
+</head>
+<body>
+
+  <div class="drawer-overlay" id="overlay"></div>
+  <nav class="drawer" id="drawer">
+    <div class="drawer-header">
+      <span class="drawer-logo">Mis<span>LRC</span></span>
+      <button class="drawer-close" id="drawerClose">✕</button>
+    </div>
+    <div class="drawer-nav">
+      <a
+          href="{% url 'members' %}"
+          class="drawer-link {% if request.resolver_match.url_name == 'members' %}active{% endif %}"
+          >Inicio</a
+        >
+        <a
+          href="{% url 'crear' %}"
+          class="drawer-link {% if request.resolver_match.url_name == 'crear' %}active{% endif %}"
+          >Crear</a
+        >
+        <a
+          href="{% url 'subir' %}"
+          class="drawer-link {% if request.resolver_match.url_name == 'subir' %}active{% endif %}"
+          >Subir</a
+        >
+        <a
+          href="{% url 'explorar' %}"
+          class="drawer-link {% if request.resolver_match.url_name == 'explorar' %}active{% endif %}"
+          >Explorar</a
+        >
+        <a
+          href="{% url 'reproductores' %}"
+          class="drawer-link {% if request.resolver_match.url_name == 'reproductores' %}active{% endif %}"
+          >Reproductores</a
+        >
+
+        {% if user.is_authenticated and user.is_staff %}
+        <a href="{% url 'panel_admin' %}" class="drawer-link" style="color:var(--accent); font-weight:700;">
+          ⚡ Panel Admin
+        </a>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="drawer-link">
+            Salir ({{ user.username }})
+          </button>
+        </form>
+        {% else %}
+        <a href="{% url 'login' %}" class="drawer-link">Iniciar sesión</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <header>
+    <button class="menu-btn" id="menuBtn"><span></span><span></span><span></span></button>
+    <a href="{% url 'members' %}" class="logo">Mis<span>LRC</span></a>
+  </header>
+
+  <main class="page">
+    <h1 class="page-title">Reproductores <span>compatibles</span></h1>
+    <p class="page-sub">Estos reproductores admiten archivos .lrc y muestran las letras sincronizadas.</p>
+
+    <section class="os-section">
+      <h2 class="os-title">Windows</h2>
+      <ul class="app-list">
+        <li class="app-card"><a href="https://www.foobar2000.org/download" target="_blank"><span class="app-name">foobar2000</span><span class="app-desc">Reproductor minimalista y muy configurable</span></a></li>
+        <li class="app-card"><a href="https://www.aimp.ru/index.php?do=download" target="_blank"><span class="app-name">AIMP</span><span class="app-desc">Ligero, con soporte nativo de LRC</span></a></li>
+        <li class="app-card"><a href="https://www.mediamonkey.com/download/" target="_blank"><span class="app-name">MediaMonkey</span><span class="app-desc">Gestión de biblioteca y letras sincronizadas</span></a></li>
+      </ul>
+    </section>
+
+    <section class="os-section">
+      <h2 class="os-title">macOS</h2>
+      <ul class="app-list">
+        <li class="app-card"><a href="https://vox.rocks/mac-music-player" target="_blank"><span class="app-name">VOX Music Player</span><span class="app-desc">Soporte de LRC y alta calidad de audio</span></a></li>
+        <li class="app-card"><a href="https://www.videolan.org/vlc/" target="_blank"><span class="app-name">VLC Media Player</span><span class="app-desc">Gratuito y compatible con LRC mediante plugins</span></a></li>
+        <li class="app-card"><a href="https://apps.apple.com/app/capo/id696977615" target="_blank"><span class="app-name">Capo</span><span class="app-desc">Reproductor musical con soporte de letras</span></a></li>
+      </ul>
+    </section>
+
+    <section class="os-section">
+      <h2 class="os-title">Linux</h2>
+      <ul class="app-list">
+        <li class="app-card"><a href="https://audacious-media-player.org/download" target="_blank"><span class="app-name">Audacious</span><span class="app-desc">Ligero con plugin de letras LRC integrado</span></a></li>
+        <li class="app-card"><a href="https://clementine-player.org/downloads" target="_blank"><span class="app-name">Clementine</span><span class="app-desc">Soporte de letras sincronizadas y gran biblioteca</span></a></li>
+        <li class="app-card"><a href="https://quodlibet.readthedocs.io/en/latest/downloads.html" target="_blank"><span class="app-name">Quod Libet</span><span class="app-desc">Reproductor flexible con soporte de LRC</span></a></li>
+      </ul>
+    </section>
+
+    <section class="os-section">
+      <h2 class="os-title">Android</h2>
+      <ul class="app-list">
+        <li class="app-card"><a href="https://play.google.com/store/apps/details?id=com.maxmpz.audioplayer" target="_blank"><span class="app-name">Poweramp</span><span class="app-desc">El reproductor Android más popular con LRC</span></a></li>
+        <li class="app-card"><a href="https://play.google.com/store/apps/details?id=com.ichi2.anki" target="_blank"><span class="app-name">AIMP for Android</span><span class="app-desc">Puerto oficial de AIMP con soporte LRC</span></a></li>
+        <li class="app-card"><a href="https://play.google.com/store/apps/details?id=com.musicplayer.musicapps" target="_blank"><span class="app-name">Music Player & MP3 Player</span><span class="app-desc">Soporte nativo de archivos LRC</span></a></li>
+      </ul>
+    </section>
+
+    <section class="os-section">
+      <h2 class="os-title">iOS</h2>
+      <ul class="app-list">
+        <li class="app-card"><a href="https://apps.apple.com/app/evermusic-offline-music-player/id885367198" target="_blank"><span class="app-name">Evermusic</span><span class="app-desc">Reproductor con letras LRC sincronizadas</span></a></li>
+        <li class="app-card"><a href="https://apps.apple.com/app/flacbox-hi-res-music-player/id1097564256" target="_blank"><span class="app-name">Flacbox</span><span class="app-desc">Hi-res audio y soporte completo de LRC</span></a></li>
+        <li class="app-card"><a href="https://apps.apple.com/app/musicstreamer/id437387928" target="_blank"><span class="app-name">Cs Music Player</span><span class="app-desc">Simple y compatible con archivos LRC locales</span></a></li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Hecho por y para amantes de la <span>música.</span></p>
+    <p class="footer-contact" style="font-size:0.75rem; margin-top:0.35rem; color:var(--muted);">Contacto: dernoxsoul@gmail.com</p>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  <script src="{% static 'js/Inicio.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enlace no válido — MisLRC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/Inicio.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}" />
+</head>
+<body>
+  <header>
+    <a href="{% url 'members' %}" class="logo">Mis<span>LRC</span></a>
+  </header>
+
+  <main style="max-width:440px; margin:4rem auto; padding:0 1.5rem; text-align:center;">
+    <div style="font-size:3.5rem; margin-bottom:1rem;">⚠️</div>
+    <h1 class="page-title" style="margin-bottom:0.75rem;">Enlace no válido</h1>
+    <p style="font-size:0.95rem; line-height:1.6; color:var(--muted); margin-bottom:2rem;">
+      Este enlace de confirmación no es válido o ya ha sido utilizado para activar la cuenta.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.75rem;">
+      <a href="{% url 'login' %}" class="btn-accent" style="display:block; text-decoration:none; padding:12px; font-size:0.95rem;">
+        Iniciar sesión
+      </a>
+      <a href="{% url 'registro' %}" style="color:var(--accent); font-size:0.9rem; text-decoration:none;">
+        Registrarse con otro correo
+      </a>
+    </div>
+  </main>
+</body>
+</html>

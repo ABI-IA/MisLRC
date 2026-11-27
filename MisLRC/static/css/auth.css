@@ -1,0 +1,58 @@
+.page-title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 1.5rem;
+}
+
+form p {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+form label {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+form input {
+  background: #ffffff07;
+  border: 1px solid #ffffff10;
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: var(--text);
+  font-family: var(--font-body);
+  outline: none;
+}
+form input:focus {
+  border-color: var(--accent);
+}
+.helptext,
+.helptext ul {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.errorlist {
+  list-style: none;
+  font-size: 0.8rem;
+  color: #ff6b6b;
+}
+
+.btn-accent {
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  color: #0f0e17;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 10px 22px;
+  cursor: pointer;
+}
+.btn-accent:hover {
+  opacity: 0.85;
+}
+main a {
+  color: var(--accent);
+}

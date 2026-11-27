@@ -1,0 +1,247 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Administración — MisLRC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/Inicio.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}" />
+</head>
+<body>
+  <div class="drawer-overlay" id="overlay"></div>
+  <nav class="drawer" id="drawer">
+    <div class="drawer-header">
+      <span class="drawer-logo">Mis<span>LRC</span></span>
+      <button class="drawer-close" id="drawerClose">✕</button>
+    </div>
+    <div class="drawer-nav">
+      <a href="{% url 'members' %}" class="drawer-link">Inicio</a>
+      <a href="{% url 'crear' %}" class="drawer-link">Crear</a>
+      <a href="{% url 'subir' %}" class="drawer-link">Subir</a>
+      <a href="{% url 'explorar' %}" class="drawer-link">Explorar</a>
+      <a href="{% url 'reproductores' %}" class="drawer-link">Reproductores</a>
+      <a href="{% url 'panel_admin' %}" class="drawer-link active" style="color:var(--accent); font-weight:700;">⚡ Panel Admin</a>
+
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="drawer-link">Salir ({{ user.username }})</button>
+      </form>
+    </div>
+  </nav>
+
+  <header>
+    <button class="menu-btn" id="menuBtn"><span></span><span></span><span></span></button>
+    <a href="{% url 'members' %}" class="logo">Mis<span>LRC</span></a>
+  </header>
+
+  <main class="admin-page">
+    <div class="admin-header">
+      <div>
+        <h1 class="admin-title">Panel de <span>Administración</span></h1>
+        <p style="color:var(--muted); font-size:0.9rem; margin-top:0.25rem;">
+          Gestión centralizada de usuarios, correos, credenciales y letras de la base de datos.
+        </p>
+      </div>
+      <div>
+        <a href="{% url 'explorar' %}" class="btn-sm btn-secondary">← Volver a Explorar</a>
+      </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="admin-stats-row">
+      <div class="stat-card">
+        <span class="stat-card-title">Usuarios Registrados</span>
+        <span class="stat-card-value">{{ usuarios|length }}</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card-title">Letras en Base de Datos</span>
+        <span class="stat-card-value">{{ letras.count }}</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card-title">Tu Sesión</span>
+        <span class="stat-card-value" style="font-size:1.4rem; color:var(--text);">{{ user.username }}</span>
+        <span class="badge badge-admin" style="align-self:flex-start; margin-top:4px;">Administrador</span>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 1: GESTIÓN DE USUARIOS -->
+    <section class="admin-section">
+      <div class="admin-section-header">
+        <h2 class="admin-section-title">
+          <span>👥</span> Usuarios Registrados y Credenciales
+        </h2>
+        <span style="font-size:0.82rem; color:var(--muted);">Total: {{ usuarios|length }}</span>
+      </div>
+
+      <!-- Formulario para crear nuevo usuario directamente -->
+      <details style="margin-bottom:1rem;">
+        <summary style="cursor:pointer; color:var(--accent); font-family:var(--font-display); font-weight:700; font-size:0.9rem; padding:0.5rem 0;">
+          ➕ Crear Nuevo Usuario desde aquí
+        </summary>
+        <form method="post" action="{% url 'admin_crear_usuario' %}" style="margin-top:0.75rem;">
+          {% csrf_token %}
+          <div class="admin-form-grid">
+            <div class="admin-form-group">
+              <label>Nombre de usuario:</label>
+              {{ form_crear_usuario.username }}
+            </div>
+            <div class="admin-form-group">
+              <label>Correo electrónico:</label>
+              {{ form_crear_usuario.email }}
+            </div>
+            <div class="admin-form-group">
+              <label>Contraseña:</label>
+              {{ form_crear_usuario.password }}
+            </div>
+            <label class="admin-form-check">
+              {{ form_crear_usuario.es_admin }}
+              ¿Hacer Administrador?
+            </label>
+          </div>
+          <div style="margin-top:1rem; text-align:right;">
+            <button type="submit" class="btn-sm btn-primary">Guardar y Crear Usuario</button>
+          </div>
+        </form>
+      </details>
+
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Usuario</th>
+              <th>Correo Registrado</th>
+              <th>Contraseña Guardada</th>
+              <th>Rol</th>
+              <th>Aportes</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in usuarios %}
+              <tr>
+                <td style="color:var(--muted);">#{{ u.id }}</td>
+                <td>
+                  <strong>{{ u.username }}</strong>
+                  {% if u.es_actual %}
+                    <span style="font-size:0.7rem; color:var(--accent);">(Tú)</span>
+                  {% endif %}
+                </td>
+                <td style="color:var(--muted);">{{ u.email|default:"(Sin correo)" }}</td>
+                <td>
+                  <span class="password-display" title="{{ u.contraseña }}">{{ u.contraseña }}</span>
+                </td>
+                <td>
+                  {% if u.is_superuser or u.is_staff %}
+                    <span class="badge badge-admin">Admin</span>
+                  {% else %}
+                    <span class="badge badge-user">Usuario</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="badge-count">{{ u.aportes_count }}</span>
+                </td>
+                <td>
+                  <div class="actions-cell">
+                    {% if not u.es_actual %}
+                      <!-- Toggle Admin -->
+                      <form method="post" action="{% url 'admin_toggle_admin' u.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        {% if u.is_staff or u.is_superuser %}
+                          <button type="submit" class="btn-sm btn-secondary" title="Quitar permisos de administrador">Quitar Admin</button>
+                        {% else %}
+                          <button type="submit" class="btn-sm btn-primary" title="Hacer administrador">Hacer Admin</button>
+                        {% endif %}
+                      </form>
+
+                      <!-- Eliminar Usuario -->
+                      <form method="post" action="{% url 'admin_eliminar_usuario' u.id %}" style="display:inline;" onsubmit="return confirm('¿Seguro que deseas eliminar al usuario {{ u.username }} y sus datos?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-sm btn-danger" title="Eliminar usuario">Eliminar</button>
+                      </form>
+                    {% else %}
+                      <span style="font-size:0.75rem; color:var(--muted);">Sesión activa</span>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="7" style="text-align:center; color:var(--muted); padding:2rem;">No hay usuarios registrados.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: GESTIÓN DE LETRAS LRC -->
+    <section class="admin-section">
+      <div class="admin-section-header">
+        <h2 class="admin-section-title">
+          <span>🎵</span> Base de Datos de Letras (.LRC)
+        </h2>
+        <span style="font-size:0.82rem; color:var(--muted);">Total: {{ letras.count }}</span>
+      </div>
+
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Título del Archivo</th>
+              <th>Autor</th>
+              <th>Fecha de Subida</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for l in letras %}
+              <tr>
+                <td style="color:var(--muted);">#{{ l.id }}</td>
+                <td>
+                  <strong>{{ l.nombre }}</strong>
+                </td>
+                <td style="color:var(--muted);">{{ l.autor.username }}</td>
+                <td style="color:var(--muted); font-size:0.82rem;">{{ l.creado|date:"d/m/Y H:i" }}</td>
+                <td>
+                  <div class="actions-cell">
+                    <a href="{% url 'admin_editar_letra' l.id %}" class="btn-sm btn-secondary" title="Modificar título o letra">
+                      ✏️ Editar
+                    </a>
+                    <a href="{% url 'descargar' l.id %}" class="btn-sm btn-secondary" title="Descargar archivo">
+                      💾 Descargar
+                    </a>
+                    <form method="post" action="{% url 'admin_eliminar_letra' l.id %}" style="display:inline;" onsubmit="return confirm('¿Seguro que deseas eliminar la letra {{ l.nombre }}?');">
+                      {% csrf_token %}
+                      <button type="submit" class="btn-sm btn-danger" title="Eliminar archivo de la base de datos">
+                        🗑 Eliminar
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" style="text-align:center; color:var(--muted); padding:2rem;">Aún no se han subido letras a la base de datos.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Hecho por y para amantes de la <span>música.</span></p>
+    <p class="footer-contact" style="font-size:0.75rem; margin-top:0.35rem; color:var(--muted);">Contacto: dernoxsoul@gmail.com</p>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

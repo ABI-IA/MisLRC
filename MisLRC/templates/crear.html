@@ -1,0 +1,262 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crear y Sincronizar — MisLRC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/Inicio.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/crear.css' %}" />
+</head>
+<body>
+  <div class="drawer-overlay" id="overlay"></div>
+  <nav class="drawer" id="drawer">
+    <div class="drawer-header">
+      <span class="drawer-logo">Mis<span>LRC</span></span>
+      <button class="drawer-close" id="drawerClose">✕</button>
+    </div>
+    <div class="drawer-nav">
+      <a href="{% url 'members' %}" class="drawer-link {% if request.resolver_match.url_name == 'members' %}active{% endif %}">Inicio</a>
+      <a href="{% url 'crear' %}" class="drawer-link {% if request.resolver_match.url_name == 'crear' %}active{% endif %}">Crear</a>
+      <a href="{% url 'subir' %}" class="drawer-link {% if request.resolver_match.url_name == 'subir' %}active{% endif %}">Subir</a>
+      <a href="{% url 'explorar' %}" class="drawer-link {% if request.resolver_match.url_name == 'explorar' %}active{% endif %}">Explorar</a>
+      <a href="{% url 'reproductores' %}" class="drawer-link {% if request.resolver_match.url_name == 'reproductores' %}active{% endif %}">Reproductores</a>
+
+      {% if user.is_authenticated and user.is_staff %}
+      <a href="{% url 'panel_admin' %}" class="drawer-link" style="color:var(--accent); font-weight:700;">
+        ⚡ Panel Admin
+      </a>
+      {% endif %}
+
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="drawer-link">Salir ({{ user.username }})</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}" class="drawer-link">Iniciar sesión</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <header>
+    <button class="menu-btn" id="menuBtn"><span></span><span></span><span></span></button>
+    <a href="{% url 'members' %}" class="logo">Mis<span>LRC</span></a>
+  </header>
+
+  <main class="crear-page">
+
+    <!-- Fila de Metadatos y Búsqueda en Google -->
+    <div class="song-meta-box" id="songMetaBox">
+      <div class="song-meta-info">
+        <span style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-family:var(--font-display);">Canción en edición</span>
+        <div class="song-title-display" id="songTitle">Ninguna canción cargada</div>
+        <div class="song-artist-display" id="songArtist">Carga un audio en el Paso 1 para comenzar</div>
+      </div>
+      <div class="meta-actions">
+        <button class="btn-ctrl" id="editMetaBtn" style="display:none;" title="Editar título o artista">
+          ✏️ Editar
+        </button>
+        <button class="btn-accent" id="searchLyricsBtn" disabled title="Buscar la letra en Google automáticamente">
+          🔍 Buscar Letra
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra del Reproductor de Audio -->
+    <section class="player-bar" id="playerBar" style="opacity: 0.6; pointer-events: none;">
+      <audio id="audioElement" preload="metadata"></audio>
+
+      <!-- Barra de progreso Scrubber -->
+      <div class="scrubber-container">
+        <span id="currentTimeLabel">00:00.00</span>
+        <div class="scrubber-track" id="scrubberTrack" title="Haz clic en cualquier punto para saltar el audio">
+          <div class="scrubber-fill" id="scrubberFill"></div>
+        </div>
+        <span id="durationTimeLabel">00:00.00</span>
+      </div>
+
+      <!-- Fila de controles -->
+      <div class="player-controls-row">
+        <div class="player-buttons-main">
+          <button class="btn-circle-play" id="playPauseBtn" title="Reproducir / Pausar">
+            <span id="playPauseIcon">▶</span>
+          </button>
+          <button class="btn-ctrl" id="rewind3sBtn" title="Retroceder 3 segundos">⏪ -3s</button>
+          <button class="btn-ctrl" id="rewind5sBtn" title="Retroceder 5 segundos">⏪ -5s</button>
+          <button class="btn-ctrl" id="forward3sBtn" title="Adelantar 3 segundos">+3s ⏩</button>
+        </div>
+
+        <div class="playback-rates">
+          <span class="rate-label">Velocidad:</span>
+          <button class="btn-rate active" data-rate="1.0">1x</button>
+          <button class="btn-rate" data-rate="0.8">0.8x</button>
+          <button class="btn-rate" data-rate="0.5">0.5x</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASO 1: Carga de Canción -->
+    <section class="step-card">
+      <div class="step-card-header">
+        <div>
+          <span class="step-badge">Paso 1</span>
+          <h2 class="step-title">Carga de Canción</h2>
+        </div>
+        <span style="font-size:0.8rem; color:var(--muted);">Formatos admitidos: MP3, WAV, OGG, FLAC, M4A</span>
+      </div>
+
+      <label class="audio-dropzone" id="audioDropZone">
+        <span style="font-size:1.75rem;">📂</span>
+        <div>
+          <strong id="audioFileName" style="display:block; font-family:var(--font-display);">Seleccionar archivo de audio</strong>
+          <span style="font-size:0.8rem; color:var(--muted);">Haz clic aquí para cargar tu archivo de audio</span>
+        </div>
+        <input type="file" id="audioFileInput" accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a" hidden />
+      </label>
+    </section>
+
+    <!-- PASO 2: Letra de la Canción -->
+    <section class="step-card">
+      <div class="step-card-header">
+        <div>
+          <span class="step-badge">Paso 2</span>
+          <h2 class="step-title">Letra de la Canción</h2>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <label for="lyricsFileInput" class="btn-ctrl" style="cursor:pointer;" title="Cargar archivo .txt o .lrc existente">
+            📄 Cargar .TXT / .LRC
+          </label>
+          <input type="file" id="lyricsFileInput" accept=".txt,.lrc,text/plain" hidden />
+          <button class="btn-ctrl" id="clearLyricsBtn" title="Limpiar texto">Limpiar</button>
+        </div>
+      </div>
+
+      <p style="font-size:0.85rem; color:var(--muted); margin:0;">
+        Escribe o pega la letra completa abajo. Puedes separar las estrofas mediante <strong>líneas en blanco</strong>. Si cargas un archivo .lrc, las marcas de tiempo se preservarán automáticamente.
+      </p>
+
+      <textarea 
+        id="rawLyricsInput" 
+        class="lyrics-input-area" 
+        placeholder="Escribe o pega aquí la letra completa de la canción...
+
+Primera estrofa, primer verso
+Primera estrofa, segundo verso
+
+Segunda estrofa, primer verso
+Segunda estrofa, segundo verso"
+      ></textarea>
+
+      <div style="text-align:right;">
+        <button class="btn-accent" id="processLyricsBtn">
+          ⚙️ Separar en Estrofas y Cargar en Sincronizador ➔
+        </button>
+      </div>
+    </section>
+
+    <!-- PASO 3: Sincronizador Interactivo -->
+    <section class="step-card" id="syncSection">
+      <div class="step-card-header">
+        <div>
+          <span class="step-badge">Paso 3</span>
+          <h2 class="step-title">Sincronizador de Letra y Estrofas</h2>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">
+          Atajo: Pulsa la tecla <strong>Espacio</strong> para marcar el verso actual y pasar al siguiente.
+        </span>
+      </div>
+
+      <!-- Barra de herramientas de sincronización -->
+      <div class="sync-toolbar">
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn-accent" id="syncActiveLineBtn" style="padding:8px 18px;">
+            ⏱ Marcar tiempo (Espacio)
+          </button>
+          <button class="btn-ctrl" id="prevLineBtn" title="Verso anterior (Flecha arriba)">↑ Anterior</button>
+          <button class="btn-ctrl" id="nextLineBtn" title="Verso siguiente (Flecha abajo)">↓ Siguiente</button>
+        </div>
+        <div>
+          <button class="btn-ctrl" id="clearAllTimestampsBtn" style="color:#ff8585;" title="Borrar todas las marcas de tiempo">
+            Borrar marcas
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor dinámico de estrofas -->
+      <div class="stanzas-container" id="stanzasContainer">
+        <div style="padding:2.5rem 1rem; text-align:center; color:var(--muted); font-size:0.9rem;">
+          Aún no has cargado estrofas. Escribe o pega la letra en el Paso 2 y pulsa <strong>"Separar en Estrofas"</strong>.
+        </div>
+      </div>
+
+      <!-- Vista previa LRC en tiempo real -->
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+          <span style="font-family:var(--font-display); font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--muted);">
+            Vista previa del archivo LRC
+          </span>
+        </div>
+        <pre class="preview-box" id="lrcPreview">[ti:Canción]
+[ar:Artista]
+[by:MisLRC]
+
+(Las líneas sincronizadas aparecerán aquí en tiempo real)</pre>
+      </div>
+
+      <!-- Acciones de Exportación y Guardado -->
+      <div style="display:flex; justify-content:flex-end; gap:0.75rem; flex-wrap:wrap; margin-top:0.5rem;">
+        <button class="btn-ctrl" id="downloadTxtBtn" style="padding:10px 18px;">
+          📄 Descargar .TXT
+        </button>
+        <button class="btn-accent" id="downloadLrcBtn" style="padding:10px 18px;">
+          💾 Descargar .LRC
+        </button>
+        <button class="btn-accent" id="btnSaveToDb" style="padding:10px 18px;">
+          ☁️ Subir a MisLRC
+        </button>
+      </div>
+      <div id="saveFeedback" style="text-align:right; font-size:0.85rem; color:var(--accent); min-height:1.2rem;"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Hecho por y para amantes de la <span>música.</span></p>
+    <p class="footer-contact" style="font-size:0.75rem; margin-top:0.35rem; color:var(--muted);">Contacto: dernoxsoul@gmail.com</p>
+  </footer>
+
+  <!-- Modal para Editar Metadatos Manualmente -->
+  <div class="modal-overlay hidden" id="metaModal">
+    <div class="meta-modal-box">
+      <h3 style="font-family:var(--font-display); font-size:1.2rem; color:var(--text); margin:0;">
+        Modificar Título y Artista
+      </h3>
+      <div style="display:flex; flex-direction:column; gap:0.4rem;">
+        <label style="font-size:0.82rem; color:var(--muted);">Título de la canción:</label>
+        <input type="text" id="inputEditTitle" class="form-input" style="background:#ffffff07; border:1px solid #ffffff15; border-radius:8px; padding:8px 12px; color:var(--text); font-family:var(--font-body); font-size:0.9rem;" />
+      </div>
+      <div style="display:flex; flex-direction:column; gap:0.4rem;">
+        <label style="font-size:0.82rem; color:var(--muted);">Nombre del artista:</label>
+        <input type="text" id="inputEditArtist" class="form-input" style="background:#ffffff07; border:1px solid #ffffff15; border-radius:8px; padding:8px 12px; color:var(--text); font-family:var(--font-body); font-size:0.9rem;" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.5rem;">
+        <button class="btn-ctrl" id="cancelEditMetaBtn">Cancelar</button>
+        <button class="btn-accent" id="saveEditMetaBtn">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CSRF = "{{ csrf_token }}";
+    const GUARDAR_URL = "{% url 'guardar' %}";
+    const IS_AUTHENTICATED = {{ user.is_authenticated|yesno:"true,false" }};
+    const LOGIN_URL = "{% url 'login' %}";
+  </script>
+  <script src="{% static 'js/main.js' %}"></script>
+  <script src="{% static 'js/crear.js' %}"></script>
+</body>
+</html>

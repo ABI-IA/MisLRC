@@ -1,0 +1,107 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explorar — MisLRC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/Inicio.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/explorar.css' %}" />
+</head>
+<body>
+  <div class="drawer-overlay" id="overlay"></div>
+  <nav class="drawer" id="drawer">
+    <div class="drawer-header">
+      <span class="drawer-logo">Mis<span>LRC</span></span>
+      <button class="drawer-close" id="drawerClose">✕</button>
+    </div>
+    <div class="drawer-nav">
+      <a href="{% url 'members' %}" class="drawer-link {% if request.resolver_match.url_name == 'members' %}active{% endif %}">Inicio</a>
+      <a href="{% url 'crear' %}" class="drawer-link {% if request.resolver_match.url_name == 'crear' %}active{% endif %}">Crear</a>
+      <a href="{% url 'subir' %}" class="drawer-link {% if request.resolver_match.url_name == 'subir' %}active{% endif %}">Subir</a>
+      <a href="{% url 'explorar' %}" class="drawer-link {% if request.resolver_match.url_name == 'explorar' %}active{% endif %}">Explorar</a>
+      <a href="{% url 'reproductores' %}" class="drawer-link {% if request.resolver_match.url_name == 'reproductores' %}active{% endif %}">Reproductores</a>
+
+      {% if user.is_authenticated and user.is_staff %}
+      <a href="{% url 'panel_admin' %}" class="drawer-link" style="color:var(--accent); font-weight:700;">
+        ⚡ Panel Admin
+      </a>
+      {% endif %}
+
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="drawer-link">Salir ({{ user.username }})</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}" class="drawer-link">Iniciar sesión</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <header>
+    <button class="menu-btn" id="menuBtn"><span></span><span></span><span></span></button>
+    <a href="{% url 'members' %}" class="logo">Mis<span>LRC</span></a>
+  </header>
+
+  <main class="page">
+    <h1 class="page-title">Explorar <span>.lrc</span></h1>
+    <p style="font-size:0.9rem; color:var(--muted); margin-top:-0.75rem;">
+      Presiona cualquier archivo para visualizar su letra sincronizada o descargarlo.
+    </p>
+
+    <ul id="explorarList">
+      {% for a in pagina %}
+        <li class="lrc-card" data-nombre="{{ a.nombre }}" data-descargar="{% url 'descargar' a.pk %}" title="Haz clic para ver la letra de {{ a.nombre }}">
+          <div class="lrc-card-left">
+            <span class="lrc-index">{{ pagina.start_index|add:forloop.counter0|stringformat:"02d" }}</span>
+            <span class="lrc-title">{{ a.nombre|cut:".lrc" }}</span>
+          </div>
+          <span class="lrc-date">
+            {{ a.autor.username }} · {{ a.creado|date:"d/m/Y" }}
+            · <a href="{% url 'descargar' a.pk %}" class="btn-descargar-directo" onclick="event.stopPropagation();">Descargar</a>
+          </span>
+          <template class="lrc-raw-content">{{ a.contenido }}</template>
+        </li>
+      {% empty %}
+        <li class="empty">Aún no hay archivos subidos.</li>
+      {% endfor %}
+    </ul>
+
+    <div class="paginacion">
+      {% if pagina.has_previous %}
+        <a href="?page={{ pagina.previous_page_number }}">← Anterior</a>
+      {% endif %}
+      <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+      {% if pagina.has_next %}
+        <a href="?page={{ pagina.next_page_number }}">Siguiente →</a>
+      {% endif %}
+    </div>
+  </main>
+
+  <footer>
+    <p>Hecho por y para amantes de la <span>música.</span></p>
+    <p class="footer-contact" style="font-size:0.75rem; margin-top:0.35rem; color:var(--muted);">Contacto: dernoxsoul@gmail.com</p>
+  </footer>
+
+  <!-- Modal Vista Previa de Letra -->
+  <div class="modal-overlay hidden" id="modal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="modalTitle"></span>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body"><pre id="modalContent"></pre></div>
+      <div class="modal-footer">
+        <button class="btn-accent" id="modalDownload">Descargar .lrc</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  <script src="{% static 'js/explorar.js' %}"></script>
+</body>
+</html>

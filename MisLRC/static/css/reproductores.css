@@ -1,0 +1,77 @@
+.page {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+.page-title span {
+  color: var(--accent);
+}
+.page-sub {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-top: -1.25rem;
+}
+
+.os-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.os-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid #ffffff10;
+}
+
+.app-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.app-card a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  background: #ffffff07;
+  border: 1px solid #ffffff0d;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.15s;
+}
+.app-card a:hover {
+  background: #ffffff0e;
+  border-color: #e8c54730;
+  transform: translateX(4px);
+}
+
+.app-name {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.app-desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: right;
+}

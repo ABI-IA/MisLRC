@@ -1,0 +1,44 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar sesión — MisLRC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/Inicio.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}" />
+</head>
+<body>
+  <header>
+    <a href="{% url 'members' %}" class="logo">Mis<span>LRC</span></a>
+  </header>
+
+  <main style="max-width:400px; margin:3.5rem auto; padding:0 1.5rem">
+    <h1 class="page-title">Iniciar sesión</h1>
+
+    {% if error %}
+      <div style="background:#ff6b6b20; border:1px solid #ff6b6b60; color:#ff8585; padding:0.85rem 1rem; border-radius:10px; margin-bottom:1.25rem; font-size:0.88rem;">
+        {{ error }}
+      </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div style="margin-top:1.5rem;">
+        <button class="btn-accent" style="width:100%;" type="submit">Entrar</button>
+      </div>
+    </form>
+
+    <div style="margin-top:1.5rem; font-size:0.88rem; color:var(--muted); text-align:center;">
+      ¿No tienes cuenta? <a href="{% url 'registro' %}">Crear una cuenta</a>
+    </div>
+    <div style="margin-top:0.75rem; font-size:0.85rem; text-align:center;">
+      <a href="{% url 'members' %}" style="color:var(--muted); text-decoration:none;">← Volver al Inicio</a>
+    </div>
+  </main>
+</body>
+</html>

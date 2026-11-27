@@ -1,0 +1,103 @@
+.page {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+.page-title span {
+  color: var(--accent);
+}
+
+#explorarList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lrc-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  background: #ffffff07;
+  border: 1px solid #ffffff0d;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.15s;
+  cursor: pointer;
+}
+.lrc-card:hover {
+  background: #ffffff0e;
+  border-color: #e8c54730;
+  transform: translateX(4px);
+}
+
+.lrc-card-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.lrc-index {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--accent);
+  opacity: 0.5;
+  min-width: 20px;
+  text-align: right;
+}
+
+.lrc-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.lrc-date {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding: 1rem 0;
+}
+
+.lrc-date a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.lrc-date a:hover {
+  text-decoration: underline;
+}
+
+.paginacion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.paginacion a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.paginacion a:hover {
+  text-decoration: underline;
+}
